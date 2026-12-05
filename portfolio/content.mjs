@@ -6,7 +6,7 @@ export const site = {
   github: "https://github.com/Leocanela279",
   email: "leandrocanela279@gmail.com",
   today:
-    "Working at Humannova and studying computer science. I spend most of my time on the part people don't see: how the data is shaped, who is allowed to touch it, and what happens when something fails.",
+    "I build thoughtful software, from the first screen to the systems behind it.",
 };
 
 export const projects = [
@@ -14,7 +14,7 @@ export const projects = [
     slug: "reskillia",
     title: "Reskillia",
     year: "2026",
-    role: "Full-stack developer at Humannova",
+    role: "Full-stack developer",
     stack: ["Next.js", "React", "Supabase", "PostgreSQL", "Gemini", "Docker"],
     body: [
       "Reskillia measures a team's digital skills against DigComp 2.2, the European framework.",

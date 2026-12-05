@@ -18,57 +18,9 @@ const initials = site.name
   .map((word) => word[0].toUpperCase())
   .join("");
 
-const themeIcon = `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.25a6.75 6.75 0 0 0 0 13.5Z" fill="currentColor"/></svg>`;
-
-const pinIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.25"/></svg>`;
-
-const linkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10.2 13.2a4.2 4.2 0 0 0 6 0l1.6-1.6a4.2 4.2 0 0 0-6-6L10.4 7" stroke-linecap="round"/><path d="M13.8 10.8a4.2 4.2 0 0 0-6 0l-1.6 1.6a4.2 4.2 0 0 0 6 6l1.4-1.4" stroke-linecap="round"/></svg>`;
-
 const openIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 const externalIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M14 6h4v4M18 6l-8 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13.5V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-
-function nowInCity() {
-  return new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: site.timeZone,
-  }).format(new Date());
-}
-
-const headScript = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}})();`;
-
-const bodyScript = `(function(){
-var c=document.querySelector("[data-clock]");
-var f=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:${JSON.stringify(site.timeZone)}});
-function tick(){if(c)c.textContent=f.format(new Date());}
-tick();setInterval(tick,15000);
-var b=document.querySelector("[data-theme-toggle]");
-var m=document.querySelector('meta[name="theme-color"]');
-function paint(){
-var dark=document.documentElement.dataset.theme==="dark";
-if(b)b.setAttribute("aria-pressed",String(dark));
-if(m)m.setAttribute("content",dark?"#111110":"#fafaf8");
-}
-paint();
-if(b)b.addEventListener("click",function(){
-var n=document.documentElement.dataset.theme==="dark"?"light":"dark";
-document.documentElement.dataset.theme=n;
-try{localStorage.setItem("theme",n);}catch(e){}
-paint();
-});
-var tabs=document.querySelectorAll("[data-tab]");
-function syncTab(){
-if(!tabs.length)return;
-var id=location.hash==="#contact"?"#contact":"#projects";
-tabs.forEach(function(t){
-if(t.getAttribute("href")===id)t.setAttribute("aria-current","true");
-else t.removeAttribute("aria-current");
-});
-}
-if(tabs.length){syncTab();window.addEventListener("hashchange",syncTab);}
-})();`;
 
 function avatar(large) {
   return `<div class="avatar${large ? " avatar-lg" : ""}" aria-hidden="true">${esc(initials)}</div>`;
@@ -77,13 +29,11 @@ function avatar(large) {
 function bar(opts = {}) {
   const leading = opts.back
     ? `<a class="bar-back" href="${opts.back.href}">← ${esc(opts.back.label)}</a>`
-    : `<div class="bar-id"><p class="bar-name">${esc(opts.title)}</p>${
-        opts.subtitle ? `<p class="bar-sub">${esc(opts.subtitle)}</p>` : ""
-      }</div>`;
-  return `<header class="bar">
-  ${leading}
-  <button class="icon" type="button" aria-label="Toggle dark mode" aria-pressed="false" data-theme-toggle>${themeIcon}</button>
-</header>`;
+    : `<a class="bar-id" href="/"><span class="bar-name">${esc(opts.title)}</span></a>`;
+  const trailing = opts.back
+    ? `<a class="bar-home" href="/">${esc(site.name)}</a>`
+    : `<nav class="bar-nav" aria-label="Main navigation"><a href="#projects">Work</a><a href="#contact">Contact</a></nav>`;
+  return `<header class="bar">${leading}${trailing}</header>`;
 }
 
 const contactLine = `<p class="contact-line">Write to me at <a class="mail u" href="mailto:${site.email}">${esc(site.email)}</a>.</p>`;
@@ -96,86 +46,69 @@ function page({ title, description, body }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#fafaf8">
+<meta name="theme-color" content="#f8f9fb">
 <link rel="preload" href="/fonts/geist-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#d4572a"/></svg>')}">
-<script>${headScript}</script>
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#355de6"/></svg>')}">
 </head>
 <body>
-<div class="col">
 ${body}
-</div>
-<script>${bodyScript}</script>
 </body>
 </html>
 `;
 }
 
 function profile() {
-  const count = projects.length;
-  const label = count === 1 ? "Project" : "Projects";
-  return `<section class="profile" aria-labelledby="today">
-  <h2 id="today" class="sr-only">Today</h2>
-  <div class="banner" aria-hidden="true"></div>
-  <div class="profile-body">
-    ${avatar(true)}
-    <h1 class="display">${esc(site.name)}</h1>
-    <p class="handle"><a href="${site.github}" target="_blank" rel="noopener">@${esc(handle)}</a></p>
-    <p class="role">${esc(site.role)}</p>
-    <p class="bio">${esc(site.today)}</p>
-    <ul class="meta">
-      <li>${pinIcon}<span>${esc(site.city)}</span></li>
-      <li>${linkIcon}<a href="${site.github}" target="_blank" rel="noopener">${esc(githubLabel)}</a></li>
-      <li class="clock"><span class="live" aria-hidden="true"></span><span class="sr-only">${esc(site.city)} time </span><span data-clock>${nowInCity()}</span></li>
-    </ul>
-    <p class="stats"><a href="#projects"><strong>${count}</strong> ${label}</a></p>
+  return `<section class="hero" aria-labelledby="today">
+  <p class="eyebrow">${esc(site.role)} · ${esc(site.city)}</p>
+  <h1 id="today" class="display">A little about how I work.</h1>
+  <p class="bio">${esc(site.today)}</p>
+  <div class="hero-links">
+    <a class="primary-link" href="mailto:${site.email}">Get in touch</a>
+    <a class="text-link" href="${site.github}" target="_blank" rel="noopener">GitHub ${externalIcon}</a>
   </div>
 </section>`;
 }
 
 function postCard(p) {
-  return `<article class="post">
-  ${avatar(false)}
-  <div class="post-main">
-    <div class="by">
-      <a class="by-name" href="/work/${p.slug}/">${esc(site.name)}</a>
-      <span class="by-handle">@${esc(handle)}</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <a class="by-time" href="/work/${p.slug}/"><time datetime="${esc(p.year)}">${esc(p.year)}</time></a>
+  return `<details class="project">
+  <summary class="project-toggle">
+    <span class="project-label"><span class="post-title">${esc(p.title)}</span><span class="project-role">${esc(p.role)}</span></span>
+    <time class="project-year" datetime="${esc(p.year)}">${esc(p.year)}</time>
+    <span class="project-chevron" aria-hidden="true">⌄</span>
+    <span class="sr-only">Project information</span>
+  </summary>
+  <div class="project-expanded">
+    <div class="project-copy">${p.body.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}</div>
+    <div class="project-tech"><p class="project-detail-label">Built with</p>
+      <ul class="project-stack" aria-label="Technology used">${p.stack.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
     </div>
-    <h3 class="post-title"><a href="/work/${p.slug}/">${esc(p.title)}</a></h3>
-    <div class="copy">
-${p.body.map((t) => `      <p>${esc(t)}</p>`).join("\n")}
-    </div>
-    <div class="actions">
-      <a class="action" href="/work/${p.slug}/">${openIcon}<span>Project page</span></a>
-      <a class="action" href="${p.link.href}" target="_blank" rel="noopener">${externalIcon}<span>${esc(p.link.text)}</span></a>
+    ${p.underneath?.length ? `<ul class="project-notes">${p.underneath.map((note) => `<li>${esc(note)}</li>`).join("")}</ul>` : ""}
+    <div class="project-actions">
+      <a class="project-external" href="${p.link.href}" target="_blank" rel="noopener">${esc(p.link.text)} ↗</a>
+      <a class="project-page-link" href="/work/${p.slug}/">Read project notes</a>
     </div>
   </div>
-</article>`;
+</details>`;
 }
 
 function home() {
-  const count = projects.length;
-  const noun = count === 1 ? "project" : "projects";
-  const body = `${bar({ title: site.name, subtitle: `${count} ${noun}` })}
-<main>
+  const body = `${bar({ title: site.name })}
+<main class="home-main">
 ${profile()}
-<nav class="tabs" aria-label="Sections">
-  <a class="tab" href="#projects" data-tab aria-current="true">Projects</a>
-  <a class="tab" href="#contact" data-tab>Contact</a>
-</nav>
-<section class="feed" id="projects" aria-labelledby="projects-label">
-  <h2 id="projects-label" class="sr-only">Projects</h2>
-${projects.map(postCard).join("\n")}
-  <p class="note">Each project has a page underneath.</p>
+<section class="projects-section" id="projects" aria-labelledby="projects-label">
+  <div class="section-heading"><h2 id="projects-label">Selected work</h2></div>
+  <div class="project-list">
+${projects.map((project) => postCard(project)).join("\n")}
+  </div>
 </section>
-<section class="sec" id="contact" aria-labelledby="contact-label">
-  <h2 id="contact-label">Contact</h2>
+<section class="contact-section" id="contact" aria-labelledby="contact-label">
+  <h2 id="contact-label">Have a project in mind?</h2>
+  <p>I’m always happy to talk about good work and interesting problems.</p>
   ${contactLine}
 </section>
+<footer class="site-footer"><span>© ${new Date().getFullYear()} ${esc(site.name)}</span><a href="${site.github}" target="_blank" rel="noopener">${esc(githubLabel)} ↗</a></footer>
 </main>`;
   return page({
     title: `${site.name} — ${site.role}`,
@@ -187,7 +120,7 @@ ${projects.map(postCard).join("\n")}
 function project(p, i) {
   const next = projects[(i + 1) % projects.length];
   const body = `${bar({ back: { href: "/", label: "All work" } })}
-<main>
+<main class="home-main">
 <section aria-labelledby="project-label">
   <h2 id="project-label" class="sr-only">Project</h2>
   <article class="detail">
